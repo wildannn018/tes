@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Jadwal Kuliah • Kelas B</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #131c31;
+      --card: #162036;
+      --card-hover: #1d2a45;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --live: #22c55e;
+      --live-soft: rgba(34, 197, 94, 0.16);
+      --warning: #f59e0b;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .badge-class {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .clock-box {
+      text-align: right;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      flex-shrink: 0;
+    }
+
+    .clock-time {
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Status Banner / Countdown */
+    .status-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+    }
+
+    .status-card.live {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 32, 54, 0.95));
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .status-card.holiday {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(22, 32, 54, 0.95));
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    .status-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .status-card.live .status-label {
+      color: #4ade80;
+    }
+
+    .status-card.holiday .status-label {
+      color: #c084fc;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .status-card.live .dot {
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+
+    .status-main {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .status-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* Notification Controls */
+    .notif-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 140px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+    }
+
+    .btn-primary.enabled {
+      background: var(--live-soft);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .notif-hint {
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .tab-btn .today-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--live);
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+
+    /* Schedule List */
+    .day-section {
+      margin-bottom: 20px;
+    }
+
+    .day-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .day-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .day-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .course-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .course-card.is-live {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), var(--card));
+      border-color: rgba(34, 197, 94, 0.55);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2), 0 12px 26px rgba(34, 197, 94, 0.15);
+    }
+
+    .course-card.is-live::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: var(--live);
+    }
+
+    .course-card.is-next {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .course-card.is-done {
+      opacity: 0.58;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .course-card.is-live .time-pill {
+      color: #4ade80;
+      background: var(--live-soft);
+    }
+
+    .state-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .state-live {
+      background: var(--live);
+      color: #052e16;
+    }
+
+    .state-next {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .state-done {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+    }
+
+    .course-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .meta-icon {
+      flex-shrink: 0;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    /* Empty / Holiday State */
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      border-radius: var(--radius);
+      padding: 38px 20px;
+      text-align: center;
+    }
+
+    .empty-emoji {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    .empty-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header Aplikasi -->
+    <header class="header">
+      <div>
+        <div class="badge-class">Kelas B • 22 SKS</div>
+        <h1 class="title">Jadwal Kuliah</h1>
+        <p class="subtitle" id="todaySubtitle">Memuat hari ini...</p>
+      </div>
+      <div class="clock-box">
+        <div class="clock-time" id="liveClock">00:00</div>
+        <div class="clock-date" id="liveDate">-- --- ----</div>
+      </div>
+    </header>
+
+    <!-- Banner Status & Countdown -->
+    <section class="status-card" id="statusCard">
+      <div class="status-label"><span class="dot"></span><span id="statusLabelText">Status Hari Ini</span></div>
+      <div class="status-main" id="statusMain">Memuat jadwal...</div>
+      <div class="status-sub" id="statusSub">Tunggu sebentar ya.</div>
+    </section>
+
+    <!-- Tombol Notifikasi -->
+    <div class="notif-bar">
+      <button class="btn btn-primary" id="btnEnableNotif" type="button">🔔 Aktifkan Notifikasi</button>
+      <button class="btn" id="btnTestNotif" type="button">🧪 Tes Notifikasi</button>
+      <p class="notif-hint" id="notifHint">Pengingat otomatis muncul 30 menit & 5 menit sebelum kuliah dimulai (selama tab ini terbuka).</p>
+    </div>
+
+    <!-- Tab Navigasi Hari -->
+    <nav class="tabs" role="tablist" aria-label="Filter Hari">
+      <button class="tab-btn" data-tab="Senin" type="button">Senin</button>
+      <button class="tab-btn" data-tab="Selasa" type="button">Selasa</button>
+      <button class="tab-btn" data-tab="Rabu" type="button">Rabu</button>
+      <button class="tab-btn" data-tab="Semua" type="button">Semua</button>
+    </nav>
+
+    <!-- Daftar Kartu Jadwal -->
+    <main id="scheduleContainer"></main>
+
+    <footer class="footer">
+      Kelas B • Total 22 SKS • Dibuat simpel & nyaman buat HP
+    </footer>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    // Data jadwal Kelas B (total 22 SKS)
+    const SCHEDULE = [
+      {
+        id: "sen-1",
+        day: "Senin",
+        start: "07:00",
+        end: "09:30",
+        course: "Jaringan Komputer",
+        lecturer: "Dr. Robby Rizky, M.Si., M.Kom",
+        room: "Lab I.3.5 Lab. Jaringan"
+      },
+      {
+        id: "sen-2",
+        day: "Senin",
+        start: "09:30",
+        end: "12:00",
+        course: "Sistem Basis Data",
+        lecturer: "Ervi Nurafliyan Susanti, S.T., M.Kom",
+        room: "H.2.3"
+      },
+      {
+        id: "sen-3",
+        day: "Senin",
+        start: "13:00",
+        end: "15:30",
+        course: "Sistem Operasi",
+        lecturer: "Moch. Reza Ardian, M.Kom",
+        room: "H.2.2"
+      },
+      {
+        id: "sel-1",
+        day: "Selasa",
+        start: "07:00",
+        end: "09:30",
+        course: "Big Data",
+        lecturer: "Andrianto Heri Wibowo, M.Kom",
+        room: "Lab I.3.2 Lab. Office"
+      },
+      {
+        id: "sel-2",
+        day: "Selasa",
+        start: "09:30",
+        end: "12:00",
+        course: "Pemrograman IoT",
+        lecturer: "Dr. Robby Rizky, M.Si., M.Kom",
+        room: "Lab I.3.3 Lab. Programming"
+      },
+      {
+        id: "sel-3",
+        day: "Selasa",
+        start: "13:00",
+        end: "15:30",
+        course: "Pemrograman Berorientasi Objek",
+        lecturer: "Aghy Gilar Pratama, M.Kom",
+        room: "Lab I.3.2 Lab. Office"
+      },
+      {
+        id: "rab-1",
+        day: "Rabu",
+        start: "07:50",
+        end: "09:30",
+        course: "Islam dan Kemathla'ul Anwaran III",
+        lecturer: "Imat Maftuhah",
+        room: "H.2.3"
+      },
+      {
+        id: "rab-2",
+        day: "Rabu",
+        start: "09:30",
+        end: "12:00",
+        course: "UI/UX Design",
+        lecturer: "Aghy Gilar Pratama, M.Kom",
+        room: "Lab I.3.2 Lab. Office"
+      }
+    ];
+
+    const VALID_DAYS = ["Senin", "Selasa", "Rabu"];
+    let activeTab = "Senin";
+
+    const elClock = document.getElementById("liveClock");
+    const elDate = document.getElementById("liveDate");
+    const elTodaySubtitle = document.getElementById("todaySubtitle");
+    const elStatusCard = document.getElementById("statusCard");
+    const elStatusLabelText = document.getElementById("statusLabelText");
+    const elStatusMain = document.getElementById("statusMain");
+    const elStatusSub = document.getElementById("statusSub");
+    const elContainer = document.getElementById("scheduleContainer");
+    const elBtnEnable = document.getElementById("btnEnableNotif");
+    const elBtnTest = document.getElementById("btnTestNotif");
+    const elNotifHint = document.getElementById("notifHint");
+    const elToast = document.getElementById("toast");
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function toMinutes(timeStr) {
+      const [h, m] = timeStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatTimeDot(timeStr) {
+      return timeStr.replace(":", ".");
+    }
+
+    function formatCountdown(diffSeconds) {
+      if (diffSeconds <= 0) return "sebentar lagi";
+      const totalMins = Math.ceil(diffSeconds / 60);
+      if (totalMins < 60) {
+        return `Mulai dalam ${totalMins} menit lagi`;
+      }
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      if (m === 0) return `Mulai dalam ${h} jam lagi`;
+      return `Mulai dalam ${h} jam ${m} menit lagi`;
+    }
+
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        elToast.classList.remove("show");
+      }, 3000);
+    }
+
+    function getTodayName(now = new Date()) {
+      return DAY_NAMES[now.getDay()];
+    }
+
+    // Perbarui jam real-time dan banner status/countdown
+    function updateClockAndStatus(now = new Date()) {
+      const dayName = getTodayName(now);
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+      elClock.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      elDate.textContent = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      elTodaySubtitle.textContent = `Hari ini: ${dayName}, ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+
+      const todayClasses = SCHEDULE.filter(c => c.day === dayName);
+
+      elStatusCard.classList.remove("live", "holiday");
+
+      if (todayClasses.length === 0) {
+        elStatusCard.classList.add("holiday");
+        elStatusLabelText.textContent = "Santai Dulu";
+        elStatusMain.textContent = "Hari ini libur 🎉";
+        elStatusSub.textContent = "Nggak ada jadwal kuliah hari ini. Cek tab Senin–Rabu kalau mau intip jadwal lainnya.";
+        return;
+      }
+
+      const ongoing = todayClasses.find(c => {
+        const s = toMinutes(c.start) * 60;
+        const e = toMinutes(c.end) * 60;
+        return nowSecs >= s && nowSecs < e;
+      });
+
+      const nextClass = todayClasses.find(c => {
+        const s = toMinutes(c.start) * 60;
+        return s > nowSecs;
+      });
+
+      if (ongoing) {
+        const endSecs = toMinutes(ongoing.end) * 60;
+        const leftMins = Math.ceil((endSecs - nowSecs) / 60);
+        elStatusCard.classList.add("live");
+        elStatusLabelText.textContent = "Sedang Berlangsung";
+        elStatusMain.textContent = ongoing.course;
+        elStatusSub.textContent = `Ruang ${ongoing.room} • Selesai sekitar ${leftMins} menit lagi (${formatTimeDot(ongoing.end)})`;
+      } else if (nextClass) {
+        const startSecs = toMinutes(nextClass.start) * 60;
+        const diffSecs = startSecs - nowSecs;
+        elStatusLabelText.textContent = "Kuliah Berikutnya";
+        elStatusMain.textContent = formatCountdown(diffSecs);
+        elStatusSub.textContent = `${nextClass.course} • ${formatTimeDot(nextClass.start)}–${formatTimeDot(nextClass.end)} • ${nextClass.room}`;
+      } else {
+        elStatusCard.classList.add("holiday");
+        elStatusLabelText.textContent = "Beres!";
+        elStatusMain.textContent = "Kuliah hari ini sudah selesai ✅";
+        elStatusSub.textContent = "Waktunya istirahat atau ngerjain tugas. Semangat!";
+      }
+    }
+
+    // Render satu kartu jadwal
+    function renderCard(item, now = new Date()) {
+      const todayName = getTodayName(now);
+      const isToday = item.day === todayName;
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const s = toMinutes(item.start) * 60;
+      const e = toMinutes(item.end) * 60;
+
+      let stateClass = "";
+      let badgeHtml = "";
+
+      if (isToday) {
+        if (nowSecs >= s && nowSecs < e) {
+          stateClass = "is-live";
+          badgeHtml = `<span class="state-badge state-live">● Berlangsung</span>`;
+        } else if (nowSecs >= e) {
+          stateClass = "is-done";
+          badgeHtml = `<span class="state-badge state-done">Selesai</span>`;
+        } else {
+          const todayUpcoming = SCHEDULE.filter(c => c.day === todayName && toMinutes(c.start) * 60 > nowSecs);
+          if (todayUpcoming.length > 0 && todayUpcoming[0].id === item.id) {
+            stateClass = "is-next";
+            const minsLeft = Math.ceil((s - nowSecs) / 60);
+            const label = minsLeft < 60 ? `${minsLeft} mnt lagi` : `${Math.floor(minsLeft / 60)}j ${minsLeft % 60}m lagi`;
+            badgeHtml = `<span class="state-badge state-next">${label}</span>`;
+          }
+        }
+      }
+
+      return `
+        <article class="course-card ${stateClass}">
+          <div class="card-top">
+            <span class="time-pill">🕒 ${formatTimeDot(item.start)}–${formatTimeDot(item.end)}</span>
+            ${badgeHtml}
+          </div>
+          <h3 class="course-name">${item.course}</h3>
+          <div class="meta-list">
+            <div class="meta-item">
+              <span class="meta-icon">👨‍🏫</span>
+              <span>${item.lecturer}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-icon">📍</span>
+              <span>${item.room}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Render seluruh daftar jadwal berdasarkan tab aktif
+    function renderSchedule(now = new Date()) {
+      const todayName = getTodayName(now);
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const tab = btn.dataset.tab;
+        btn.classList.toggle("active", tab === activeTab);
+        const dot = btn.querySelector(".today-dot");
+        if (dot) dot.remove();
+        if (tab === todayName) {
+          const d = document.createElement("span");
+          d.className = "today-dot";
+          d.title = "Hari ini";
+          btn.appendChild(d);
+        }
+      });
+
+      if (activeTab === "Semua") {
+        let html = "";
+        VALID_DAYS.forEach(day => {
+          const list = SCHEDULE.filter(c => c.day === day);
+          html += `
+            <section class="day-section">
+              <div class="day-heading">
+                <h2 class="day-name">${day}${day === todayName ? " • Hari Ini" : ""}</h2>
+                <span class="day-count">${list.length} matkul</span>
+              </div>
+              <div class="card-list">
+                ${list.map(item => renderCard(item, now)).join("")}
+              </div>
+            </section>
+          `;
+        });
+        elContainer.innerHTML = html;
+        return;
+      }
+
+      if (activeTab === "HariIni") {
+        elContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-emoji">🛋️</div>
+            <div class="empty-title">Hari ini libur</div>
+            <div class="empty-desc">Tidak ada jadwal kuliah untuk hari ${todayName}. Silakan pilih tab Senin, Selasa, Rabu, atau Semua buat lihat jadwal lainnya.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = SCHEDULE.filter(c => c.day === activeTab);
+      if (list.length === 0) {
+        elContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-emoji">🎉</div>
+            <div class="empty-title">Hari ini libur</div>
+            <div class="empty-desc">Nggak ada kelas di hari ini.</div>
+          </div>
+        `;
+        return;
+      }
+
+      elContainer.innerHTML = `
+        <section class="day-section">
+          <div class="day-heading">
+            <h2 class="day-name">${activeTab}${activeTab === todayName ? " • Hari Ini" : ""}</h2>
+            <span class="day-count">${list.length} matkul</span>
+          </div>
+          <div class="card-list">
+            ${list.map(item => renderCard(item, now)).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    // Event klik tab
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        renderSchedule();
+      });
+    });
+
+    // Helper key localStorage untuk mencegah notifikasi ganda di hari yang sama
+    function getNotifStorageKey(now, courseId, minutesBefore) {
+      const dateKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      return `jadwal_notif_${dateKey}_${courseId}_${minutesBefore}`;
+    }
+
+    function sendNotification(title, body) {
+      if (!("Notification" in window)) {
+        showToast("Browser kamu belum mendukung notifikasi.");
+        return false;
+      }
+      if (Notification.permission !== "granted") {
+        showToast("Aktifkan izin notifikasi dulu ya.");
+        return false;
+      }
+      try {
+        new Notification(title, {
+          body,
+          tag: title + body,
+          renotify: true
+        });
+        return true;
+      } catch (e) {
+        showToast(`${title} — ${body}`);
+        return false;
+      }
+    }
+
+    function updateNotifUI() {
+      if (!("Notification" in window)) {
+        elBtnEnable.textContent = "Notifikasi Tidak Didukung";
+        elBtnEnable.disabled = true;
+        elNotifHint.textContent = "Browser ini tidak mendukung Web Notification.";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        elBtnEnable.textContent = "✅ Notifikasi Aktif";
+        elBtnEnable.classList.add("enabled");
+        elNotifHint.textContent = "Sip! Pengingat 30 menit & 5 menit sebelum kuliah sudah aktif.";
+      } else if (Notification.permission === "denied") {
+        elBtnEnable.textContent = "🚫 Izin Diblokir";
+        elBtnEnable.classList.remove("enabled");
+        elNotifHint.textContent = "Izin notifikasi diblokir browser. Buka pengaturan situs untuk mengizinkan.";
+      } else {
+        elBtnEnable.textContent = "🔔 Aktifkan Notifikasi";
+        elBtnEnable.classList.remove("enabled");
+        elNotifHint.textContent = "Ketuk Aktifkan Notifikasi biar dapat pengingat 30 menit & 5 menit sebelum kuliah.";
+      }
+    }
+
+    async function requestNotifPermission(silent = false) {
+      if (!("Notification" in window)) {
+        if (!silent) showToast("Browser tidak mendukung notifikasi.");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        updateNotifUI();
+        if (!silent) showToast("Notifikasi sudah aktif kok 👍");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        updateNotifUI();
+        if (!silent) showToast("Izin diblokir. Aktifkan manual di pengaturan browser.");
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotifUI();
+        if (res === "granted") {
+          showToast("Notifikasi aktif! Pengingat siap jalan.");
+        } else if (!silent) {
+          showToast("Izin notifikasi belum diberikan.");
+        }
+      } catch (err) {
+        updateNotifUI();
+      }
+    }
+
+    // Cek pengingat 30 menit & 5 menit sebelum kelas dimulai
+    function checkClassReminders(now = new Date()) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+      const dayName = getTodayName(now);
+      const todayClasses = SCHEDULE.filter(c => c.day === dayName);
+      if (todayClasses.length === 0) return;
+
+      const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const thresholds = [30, 5];
+
+      todayClasses.forEach(item => {
+        const startSecs = toMinutes(item.start) * 60;
+        const diffMins = (startSecs - nowSecs) / 60;
+
+        thresholds.forEach(minBefore => {
+          if (diffMins <= minBefore && diffMins > minBefore - 1) {
+            const key = getNotifStorageKey(now, item.id, minBefore);
+            if (!localStorage.getItem(key)) {
+              localStorage.setItem(key, "sent");
+              sendNotification(
+                `Kuliah ${minBefore} menit lagi!`,
+                `${item.course}\nJam: ${formatTimeDot(item.start)}–${formatTimeDot(item.end)}\nRuang: ${item.room}`
+              );
+            }
+          }
+        });
+      });
+    }
+
+    elBtnEnable.addEventListener("click", () => requestNotifPermission(false));
+
+    elBtnTest.addEventListener("click", () => {
+      if (!("Notification" in window)) {
+        showToast("Browser kamu nggak mendukung notifikasi.");
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        requestNotifPermission(false).then(() => {
+          if (Notification.permission === "granted") {
+            sendNotification(
+              "Tes Pengingat Kuliah Kelas B",
+              "Jaringan Komputer\nJam: 07.00–09.30\nRuang: Lab I.3.5 Lab. Jaringan"
+            );
+            showToast("Notifikasi tes dikirim!");
+          }
+        });
+        return;
+      }
+      sendNotification(
+        "Tes Pengingat Kuliah Kelas B",
+        "Jaringan Komputer\nJam: 07.00–09.30\nRuang: Lab I.3.5 Lab. Jaringan"
+      );
+      showToast("Notifikasi tes dikirim!");
+    });
+
+    // Inisialisasi aplikasi
+    function init() {
+      const now = new Date();
+      const todayName = getTodayName(now);
+
+      if (VALID_DAYS.includes(todayName)) {
+        activeTab = todayName;
+      } else {
+        activeTab = "HariIni";
+      }
+
+      updateClockAndStatus(now);
+      renderSchedule(now);
+      updateNotifUI();
+
+      // Minta izin notifikasi otomatis saat dibuka jika statusnya masih default
+      if ("Notification" in window && Notification.permission === "default") {
+        setTimeout(() => requestNotifPermission(true), 800);
+      }
+
+      // Perbarui status & cek pengingat setiap 15 detik
+      setInterval(() => {
+        const current = new Date();
+        updateClockAndStatus(current);
+        renderSchedule(current);
+        checkClassReminders(current);
+      }, 15000);
+
+      // Perbarui jam setiap detik
+      setInterval(() => {
+        const current = new Date();
+        elClock.textContent = `${pad(current.getHours())}:${pad(current.getMinutes())}`;
+      }, 1000);
+    }
+
+    init();
+  </script>
+</body>
+</html>
